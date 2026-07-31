@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>타닥타닥 — 타자만 쳐도 캐시가 쌓이는 리워드 키보드</title>
+<meta name="description" content="평소처럼 타이핑만 해도 캐시가 쌓여요. 키보드만 타닥타닥으로 바꾸면 타자가 곧 리워드. 모은 캐시는 네이버페이 포인트로 교환하세요." />
+<meta property="og:title" content="타닥타닥 — 무제한 캐시 적립" />
+<meta property="og:description" content="타자만 쳐도 캐시가 쌓이는 리워드 키보드. 모은 캐시는 네이버페이 포인트로." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#58CC02" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='220' fill='%2358CC02'/%3E%3Ccircle cx='382' cy='468' r='112' fill='%234B4B4B'/%3E%3Ccircle cx='642' cy='468' r='112' fill='%234B4B4B'/%3E%3Cpath d='M398 612 Q512 742 626 612 Z' fill='%234B4B4B'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --green:#58CC02; --green-dark:#58A700; --mask:#89E219;
+    --info:#1CB0F6; --info-dark:#1899D6; --warn:#FF9600; --red:#FF4B4B;
+    --ink:#4B4B4B; --muted:#777; --faint:#afafaf;
+    --bg:#ffffff; --subtle:#f7f7f7; --border:#e5e5e5; --green-surface:#E8F8DC;
+    --card:#ffffff; --shadow:0 2px 0 var(--border);
+    --font:'Pretendard','Apple SD Gothic Neo',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#f1f1f1; --muted:#b5b5b5; --faint:#8a8a8a;
+      --bg:#131f24; --subtle:#1b2b32; --border:#2f4048; --green-surface:#1e3a1a;
+      --card:#1b2b32; --shadow:0 2px 0 rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{line-height:1.25;letter-spacing:-0.02em;font-weight:800}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:17px;
+    padding:15px 28px;border-radius:16px;border:none;cursor:pointer;transition:transform .05s ease}
+  .btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+  .btn-primary:active{transform:translateY(4px);box-shadow:0 0 0 var(--green-dark)}
+  .btn-ghost{background:transparent;color:var(--ink);border:2px solid var(--border)}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+  .brand .logo{width:34px;height:34px}
+  .nav-cta{font-size:15px;padding:10px 18px}
+  .nav-links{display:flex;gap:26px;font-weight:600;color:var(--muted);font-size:15px}
+  @media(max-width:720px){.nav-links{display:none}}
+
+  /* Hero */
+  .hero{padding:72px 0 48px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  @media(max-width:860px){.hero{grid-template-columns:1fr;text-align:center;padding:48px 0 32px}}
+  .pill{display:inline-block;background:var(--green-surface);color:var(--green-dark);
+    font-weight:800;font-size:14px;padding:7px 15px;border-radius:999px;margin-bottom:20px}
+  @media(prefers-color-scheme:dark){.pill{color:var(--mask)}}
+  .hero h1{font-size:clamp(34px,6vw,56px)}
+  .hero h1 .hl{color:var(--green)}
+  .hero p.sub{margin:20px 0 30px;font-size:clamp(17px,2.4vw,20px);color:var(--muted);max-width:520px}
+  @media(max-width:860px){.hero p.sub{margin-left:auto;margin-right:auto}}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+  @media(max-width:860px){.hero-cta{justify-content:center}}
+  .note{margin-top:14px;font-size:13px;color:var(--faint)}
+
+  /* Mascot / phone */
+  .visual{display:flex;justify-content:center;position:relative}
+  .phone{width:min(300px,80vw);aspect-ratio:9/19;background:var(--card);border:3px solid var(--ink);
+    border-radius:40px;box-shadow:0 20px 50px rgba(0,0,0,.18);padding:22px 18px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative;overflow:hidden}
+  .phone::before{content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);
+    width:90px;height:7px;border-radius:99px;background:var(--border)}
+  .mascot{width:150px;height:150px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.15));animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .cash-badge{background:var(--green);color:#fff;font-weight:800;font-size:26px;padding:10px 22px;border-radius:16px;box-shadow:0 4px 0 var(--green-dark)}
+  .tap-hint{font-size:14px;color:var(--muted);font-weight:600}
+  .keys{display:flex;gap:6px;margin-top:4px}
+  .keys span{width:26px;height:34px;border-radius:7px;background:var(--subtle);border:1px solid var(--border);
+    display:block;animation:press 1.4s ease-in-out infinite}
+  .keys span:nth-child(2){animation-delay:.2s}.keys span:nth-child(3){animation-delay:.4s}
+  .keys span:nth-child(4){animation-delay:.6s}.keys span:nth-child(5){animation-delay:.8s}
+  @keyframes press{0%,100%{transform:translateY(0);background:var(--subtle)}50%{transform:translateY(3px);background:var(--green-surface)}}
+
+  /* Sections */
+  section{padding:64px 0}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 44px}
+  .sec-head h2{font-size:clamp(26px,4vw,38px)}
+  .sec-head p{margin-top:12px;color:var(--muted);font-size:17px}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media(max-width:820px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--card);border:2px solid var(--border);border-radius:22px;padding:30px 26px;position:relative}
+  .step .num{width:44px;height:44px;border-radius:12px;background:var(--green);color:#fff;font-weight:800;
+    font-size:20px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+  .step:nth-child(2) .num{background:var(--info)}
+  .step:nth-child(3) .num{background:var(--warn)}
+  .step h3{font-size:20px;margin-bottom:8px}
+  .step p{color:var(--muted);font-size:15px}
+
+  .features{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media(max-width:720px){.features{grid-template-columns:1fr}}
+  .feat{display:flex;gap:16px;background:var(--card);border:2px solid var(--border);border-radius:20px;padding:24px}
+  .feat .ic{flex:0 0 46px;height:46px;border-radius:12px;background:var(--green-surface);
+    display:flex;align-items:center;justify-content:center;font-size:24px}
+  .feat h3{font-size:18px;margin-bottom:4px}
+  .feat p{color:var(--muted);font-size:15px}
+
+  /* Privacy callout */
+  .privacy{background:var(--green-surface);border-radius:28px;padding:44px 32px;text-align:center}
+  .privacy h2{font-size:clamp(24px,3.5vw,32px);color:var(--green-dark)}
+  @media(prefers-color-scheme:dark){.privacy h2{color:var(--mask)}}
+  .privacy p{max-width:600px;margin:14px auto 0;color:var(--ink);font-size:16px}
+
+  /* FAQ */
+  .faq{max-width:760px;margin:0 auto}
+  details{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:20px 22px;margin-bottom:14px}
+  details[open]{border-color:var(--green)}
+  summary{font-weight:700;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:24px;color:var(--green);font-weight:800}
+  details[open] summary::after{content:"–"}
+  details p{margin-top:12px;color:var(--muted);font-size:15px}
+
+  /* CTA band */
+  .cta-band{background:var(--green);border-radius:28px;padding:56px 32px;text-align:center;color:#fff}
+  .cta-band h2{font-size:clamp(26px,4vw,38px)}
+  .cta-band p{margin:12px 0 26px;font-size:18px;opacity:.95}
+  .cta-band .btn-primary{background:#fff;color:var(--green-dark);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+
+  footer{padding:44px 0;border-top:1px solid var(--border);color:var(--muted);font-size:14px;margin-top:64px}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+  .foot a{color:var(--muted)}.foot a:hover{color:var(--green)}
+  .foot-links{display:flex;gap:20px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <svg class="logo" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="1024" height="1024" rx="220" fill="#58CC02"/>
+        <rect x="150" y="176" width="724" height="672" rx="150" fill="#89E219" stroke="#4B4B4B" stroke-width="30"/>
+        <circle cx="382" cy="468" r="100" fill="#4B4B4B"/><circle cx="642" cy="468" r="100" fill="#4B4B4B"/>
+        <circle cx="418" cy="432" r="32" fill="#fff"/><circle cx="678" cy="432" r="32" fill="#fff"/>
+        <path d="M398 600 Q512 720 626 600 Z" fill="#4B4B4B"/>
+      </svg>
+      타닥타닥
+    </a>
+    <nav class="nav-links">
+      <a href="#how">적립 방법</a>
+      <a href="#features">특징</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#download">시작하기</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div>
+      <span class="pill">⚡ 무제한 캐시 적립</span>
+      <h1>타자만 쳐도<br><span class="hl">캐시가 쌓여요</span></h1>
+      <p class="sub">평소처럼 타이핑만 해도 캐시가 적립되는 리워드 키보드. 키보드만 타닥타닥으로 바꾸면 타자가 곧 리워드예요. 모은 캐시는 네이버페이 포인트로 교환하세요.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#download">지금 시작하기</a>
+        <a class="btn btn-ghost" href="#how">어떻게 쌓이나요?</a>
+      </div>
+      <p class="note">1캐시 = 1원 · 하루 적립 한도 없음 · 입력 내용은 저장·전송하지 않아요</p>
+    </div>
+    <div class="visual">
+      <div class="phone" aria-hidden="true">
+        <svg class="mascot" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+          <rect x="118" y="150" width="788" height="724" rx="170" fill="#89E219" stroke="#4B4B4B" stroke-width="34" stroke-linejoin="round"/>
+          <circle cx="300" cy="600" r="58" fill="#FF9600" opacity="0.5"/>
+          <circle cx="724" cy="600" r="58" fill="#FF9600" opacity="0.5"/>
+          <circle cx="382" cy="468" r="112" fill="#4B4B4B"/>
+          <circle cx="642" cy="468" r="112" fill="#4B4B4B"/>
+          <circle cx="422" cy="428" r="38" fill="#FFFFFF"/>
+          <circle cx="682" cy="428" r="38" fill="#FFFFFF"/>
+          <path d="M398 612 Q512 742 626 612 Z" fill="#4B4B4B"/>
+          <path d="M456 648 Q512 702 568 648 Z" fill="#FF4B4B"/>
+        </svg>
+        <div class="cash-badge">+1,240 캐시</div>
+        <div class="tap-hint">타닥이를 탭할 때마다 +1</div>
+        <div class="keys"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>이렇게 캐시가 쌓여요</h2>
+        <p>따로 뭘 하지 않아도 돼요. 평소처럼 쓰기만 하면 충분해요.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>타이핑 적립</h3>
+          <p>평소처럼 키보드를 쓰기만 하면 10타마다 ‘적립 기회’가 1번씩 쌓여요. 하루 한도 없이 타이핑할수록 계속 쌓여요.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>타닥이 탭</h3>
+          <p>홈 화면의 타닥이를 탭하면 한 번에 +1캐시가 바로 적립돼요. (1캐시 = 1원)</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>상점에서 교환</h3>
+          <p>모은 캐시는 네이버페이 포인트로 교환하세요. 1만원권부터 5만원권까지, 입력한 번호로 쿠폰이 바로 발송돼요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" style="background:var(--subtle)">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>타닥타닥은 이런 분께 좋아요</h2>
+        <p>부담 없이, 자투리 시간에, 차곡차곡.</p>
+      </div>
+      <div class="features">
+        <div class="feat"><div class="ic">💬</div><div><h3>매일 타이핑 많은 분</h3><p>메신저·SNS로 대화가 많다면 그만큼 빠르게 쌓여요.</p></div></div>
+        <div class="feat"><div class="ic">🌱</div><div><h3>앱테크 입문자</h3><p>복잡한 미션 없이 키보드만 바꾸면 바로 시작.</p></div></div>
+        <div class="feat"><div class="ic">⏱️</div><div><h3>자투리 시간 활용</h3><p>이동·대기 시간에 타닥이 탭으로 틈틈이 적립.</p></div></div>
+        <div class="feat"><div class="ic">💚</div><div><h3>네이버페이 교환</h3><p>모은 캐시를 실제 포인트로. 교환 상품은 계속 늘어나요.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section>
+    <div class="wrap">
+      <div class="privacy">
+        <h2>🔒 입력한 내용은 저장하지 않아요</h2>
+        <p>타닥타닥 키보드는 캐시 적립을 위해 ‘전체 접근 허용’이 필요해요. 하지만 적립에 필요한 <b>‘타자 수’만</b> 세고, 입력한 내용 자체는 저장하지도, 전송하지도 않아요. 안심하고 사용하세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="background:var(--subtle)">
+    <div class="wrap">
+      <div class="sec-head"><h2>자주 묻는 질문</h2></div>
+      <div class="faq">
+        <details open><summary>캐시는 정말 현금처럼 쓸 수 있나요?</summary><p>네. 1캐시 = 1원이며, 모은 캐시는 상점에서 네이버페이 포인트로 교환할 수 있어요. 1만원권부터 5만원권까지 준비돼 있어요.</p></details>
+        <details><summary>하루에 얼마까지 모을 수 있나요?</summary><p>타이핑 적립에는 하루 한도가 없어요. 많이 칠수록 계속 쌓입니다. 10타마다 적립 기회가 1번씩 생겨요.</p></details>
+        <details><summary>제가 입력한 메시지가 어디론가 전송되나요?</summary><p>아니요. 타닥타닥은 적립에 필요한 타자 수만 계산하며, 입력한 내용 자체는 저장하거나 전송하지 않아요.</p></details>
+        <details><summary>어떻게 교환하나요?</summary><p>상점에서 원하는 상품을 선택하고 휴대폰 번호를 입력하면, 해당 번호로 쿠폰이 바로 발송돼요.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="download">
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>지금 바로 앱테크 시작!</h2>
+        <p>키보드만 타닥타닥으로 바꾸면 타자가 곧 리워드.</p>
+        <a class="btn btn-primary" href="#top">앱 다운로드 (출시 예정)</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>© 2026 Arcana · 타닥타닥</div>
+    <div class="foot-links">
+      <a href="mailto:arcana.im@gmail.com">고객센터</a>
+      <a href="https://www.arcana.im" target="_blank" rel="noopener">지원</a>
+      <a href="https://www.arcana.im/privacy" target="_blank" rel="noopener">개인정보처리방침</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
