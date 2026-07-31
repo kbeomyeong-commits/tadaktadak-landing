@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kbeomyeong-commits.github.io/tadaktadak-landing/sitemap.xml
